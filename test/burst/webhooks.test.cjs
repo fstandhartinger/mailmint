@@ -130,6 +130,6 @@ test('webhook verifier rejects changed body and wrong signing secret', () => {
   const { hooks } = fixture(); const { header } = hooks.sign('synthetic', '{}');
   assert.equal(hooks.verify('synthetic', '{}', header), true); assert.equal(hooks.verify('synthetic', '{"x":1}', header), false); assert.equal(hooks.verify('different', '{}', header), false);
 });
-test('webhook verifier requires a finite timestamp', { skip: process.env.MAILMINT_RUN_KNOWN_BUGS === '1' ? false : 'BUG-002: a correctly signed nonnumeric timestamp bypasses the age comparison; see BUGS.md' }, () => {
+test('webhook verifier requires a finite timestamp', () => {
   const { hooks } = fixture(); const { header } = hooks.sign('synthetic', '{}', 'NaN'); assert.equal(hooks.verify('synthetic', '{}', header), false);
 });
