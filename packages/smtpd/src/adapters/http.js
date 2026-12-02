@@ -114,15 +114,15 @@ async function readForm(req) {
   const raw = await readBody(req);
   const ct = contentType(req);
   const media = ct.split(';')[0].trim().toLowerCase();
-  if (media === 'multipart/form-data') {
+  if (media.startsWith('multipart/form-data')) {
     const b = boundaryOf(ct);
     if (!b) throw new Error('multipart body without a boundary');
     return { ...parseMultipart(raw, b), json: null, raw };
   }
-  if (media === 'application/x-www-form-urlencoded') {
+  if (media.startsWith('application/x-www-form-urlencoded')) {
     return { fields: parseUrlEncoded(raw), files: {}, json: null, raw };
   }
-  if (media === 'application/json') {
+  if (media.startsWith('application/json')) {
     let json = null;
     try { json = JSON.parse(raw.toString('utf8')); } catch { json = null; }
     return { fields: {}, files: {}, json, raw };
