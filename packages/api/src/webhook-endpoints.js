@@ -52,6 +52,16 @@ const publicEndpoint = (e, { includeSecret = false } = {}) => ({
   disabled_reason: e.disabled_reason,
 });
 
+/** Create and update share one rule: a supplied secret has at least 16 characters; empty means "mint one". */
+function assertSecret(secret) {
+  if (secret && String(secret).length < 16) {
+    throw new ApiError(400, 'weak_webhook_secret', 'A webhook secret must be at least 16 characters.', {
+      hint: 'Omit it and one will be generated for you.',
+      docs: '/docs#webhooks',
+    });
+  }
+}
+
 async function create(mailbox, { url, description, secret } = {}) {
   const clean = assertWebhookUrl(url);
   if (!clean) {
@@ -60,12 +70,7 @@ async function create(mailbox, { url, description, secret } = {}) {
       docs: '/docs#webhooks',
     });
   }
-  if (secret && String(secret).length < 16) {
-    throw new ApiError(400, 'weak_webhook_secret', 'A webhook secret must be at least 16 characters.', {
-      hint: 'Omit it and one will be generated for you.',
-      docs: '/docs#webhooks',
-    });
-  }
+  assertSecret(secret);
   const { rows } = await query(
     `INSERT INTO webhook_endpoints (id, mailbox_id, account_id, url, secret, description)
      VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
@@ -111,6 +116,7 @@ async function update(accountId, id, patch = {}) {
     sets.push(`description = $${params.length}`);
   }
   if (patch.secret !== undefined) {
+    assertSecret(patch.secret);
     params.push(patch.secret ? String(patch.secret) : newSecret());
     sets.push(`secret = $${params.length}`);
   }

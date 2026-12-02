@@ -5,13 +5,28 @@
 const MAX_BODY = 30 * 1024 * 1024;
 
 /** Read the whole request body. Accepts a Node stream, a Buffer, or a string. */
+function tooLarge() {
+  return Object.assign(new Error('payload too large'), { statusCode: 413 });
+}
+
+/** Same limit for every body shape: a framework that pre-buffered the body must not skip it. */
+function capped(buf, maxBytes) {
+  if (buf.length > maxBytes) throw tooLarge();
+  return buf;
+}
+
 async function readBody(req, { maxBytes = MAX_BODY } = {}) {
-  if (Buffer.isBuffer(req)) return req;
-  if (typeof req === 'string') return Buffer.from(req, 'utf8');
-  if (Buffer.isBuffer(req.rawBody)) return req.rawBody;
-  if (Buffer.isBuffer(req.body)) return req.body;
-  if (typeof req.body === 'string') return Buffer.from(req.body, 'utf8');
-  if (typeof req.arrayBuffer === 'function') return Buffer.from(await req.arrayBuffer());
+  if (Buffer.isBuffer(req)) return capped(req, maxBytes);
+  if (typeof req === 'string') return capped(Buffer.from(req, 'utf8'), maxBytes);
+  if (Buffer.isBuffer(req.rawBody)) return capped(req.rawBody, maxBytes);
+  if (Buffer.isBuffer(req.body)) return capped(req.body, maxBytes);
+  if (typeof req.body === 'string') return capped(Buffer.from(req.body, 'utf8'), maxBytes);
+  if (typeof req.arrayBuffer === 'function') {
+    // Refuse a declared oversize body before buffering it.
+    const declared = Number(headerOf(req, 'content-length'));
+    if (Number.isFinite(declared) && declared > maxBytes) throw tooLarge();
+    return capped(Buffer.from(await req.arrayBuffer()), maxBytes);
+  }
   if (typeof req.on !== 'function') throw new Error('adapter: cannot read a body from this request');
 
   return await new Promise((resolve, reject) => {
@@ -21,7 +36,7 @@ async function readBody(req, { maxBytes = MAX_BODY } = {}) {
       len += c.length;
       if (len > maxBytes) {
         req.destroy();
-        reject(Object.assign(new Error('payload too large'), { statusCode: 413 }));
+        reject(tooLarge());
         return;
       }
       chunks.push(c);
@@ -39,8 +54,9 @@ function headerOf(req, name) {
   return Array.isArray(v) ? v[0] : v;
 }
 
+/** The raw Content-Type header. Parameter values (the multipart boundary) are case-sensitive. */
 function contentType(req) {
-  return String(headerOf(req, 'content-type') || '').toLowerCase();
+  return String(headerOf(req, 'content-type') || '');
 }
 
 function boundaryOf(ct) {
@@ -97,15 +113,16 @@ function parseUrlEncoded(buf) {
 async function readForm(req) {
   const raw = await readBody(req);
   const ct = contentType(req);
-  if (ct.startsWith('multipart/form-data')) {
+  const media = ct.split(';')[0].trim().toLowerCase();
+  if (media === 'multipart/form-data') {
     const b = boundaryOf(ct);
     if (!b) throw new Error('multipart body without a boundary');
     return { ...parseMultipart(raw, b), json: null, raw };
   }
-  if (ct.startsWith('application/x-www-form-urlencoded')) {
+  if (media === 'application/x-www-form-urlencoded') {
     return { fields: parseUrlEncoded(raw), files: {}, json: null, raw };
   }
-  if (ct.startsWith('application/json')) {
+  if (media === 'application/json') {
     let json = null;
     try { json = JSON.parse(raw.toString('utf8')); } catch { json = null; }
     return { fields: {}, files: {}, json, raw };

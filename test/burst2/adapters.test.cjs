@@ -3,7 +3,6 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { Readable } = require('node:stream');
 const crypto = require('node:crypto');
-const { xfail } = require('./helpers.cjs');
 const plumbing = require('../../packages/smtpd/src/adapters/http');
 const adapters = require('../../packages/smtpd/src/adapters');
 const raw = 'From: Sender <sender@example.test>\r\nTo: <box@example.test>\r\n\r\nbody\r\n';
@@ -50,10 +49,10 @@ test('readBody propagates source errors', async () => {
   const stream = new Readable({ read() { this.destroy(new Error('synthetic read failure')); } });
   await assert.rejects(plumbing.readBody(stream), /synthetic read failure/);
 });
-xfail('MM2-001', 'prebuffered bodies obey the same byte limit as streams', async () => {
+test('MM2-001: prebuffered bodies obey the same byte limit as streams', async () => {
   await assert.rejects(plumbing.readBody({ rawBody: Buffer.from('abcd') }, { maxBytes: 3 }),
     { statusCode: 413 }, 'prebuffered body should reject above its byte cap');
-}, 'Missing expected rejection: prebuffered body should reject above its byte cap');
+});
 
 for (const [label, headers, expected] of [
   ['absent', undefined, undefined], ['lowercase object', { 'x-example': 'a' }, 'a'],
@@ -108,10 +107,20 @@ test('multipart accepts repeated fields using last value', async () => {
   const out = await plumbing.readForm(multipart([{ name: 'a', value: 'first' }, { name: 'a', value: 'last' }]));
   assert.equal(out.fields.a, 'last');
 });
-xfail('MM2-002', 'readForm preserves case-sensitive multipart boundary', async () => {
+test('MM2-001: every prebuffered body shape and a declared oversize arrayBuffer obey the byte limit', async () => {
+  for (const req of [Buffer.from('abcd'), 'abcd', { body: Buffer.from('abcd') }, { body: 'abcd' },
+    { arrayBuffer: async () => new Uint8Array(4).buffer }]) {
+    await assert.rejects(plumbing.readBody(req, { maxBytes: 3 }), { statusCode: 413 });
+  }
+  let read = false;
+  await assert.rejects(plumbing.readBody({ headers: { 'content-length': '4' }, arrayBuffer: async () => { read = true; return new ArrayBuffer(4); } }, { maxBytes: 3 }), { statusCode: 413 });
+  assert.equal(read, false);
+  assert.deepEqual(await plumbing.readBody({ rawBody: Buffer.from('abc') }, { maxBytes: 3 }), Buffer.from('abc'));
+});
+test('MM2-002: readForm preserves case-sensitive multipart boundary', async () => {
   const out = await plumbing.readForm(multipart([{ name: 'message', value: raw }], 'MixedCaseBoundary'));
   assert.equal(out.fields.message, raw, 'mixed-case boundary must keep its field');
-}, 'mixed-case boundary must keep its field');
+});
 
 for (const [input, output] of [
   ['a\nb', 'a\r\nb'], ['a\rb', 'a\r\nb'], ['a\r\nb', 'a\r\nb'], ['', ''],

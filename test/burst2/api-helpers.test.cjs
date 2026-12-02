@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { load, log, errors, xfail } = require('./helpers.cjs');
+const { load, log, errors } = require('./helpers.cjs');
 const created = '2026-01-02T03:04:05.000Z';
 const mailbox = { id: 'mbx_synthetic', account_id: 17 };
 const row = { id: 'whe_synthetic', mailbox_id: mailbox.id, account_id: 17, url: 'https://receiver.example.test/hook',
@@ -85,11 +85,11 @@ test('endpoint null secret generates replacement', async () => {
   const f = fixture([[row], [row]]); await f.update(17, row.id, { secret: null, description: '' });
   assert.equal(f.calls[1].params[1], null); assert.match(f.calls[1].params[2], /^[0-9a-f]{48}$/);
 });
-xfail('MM2-003', 'endpoint update enforces the create-time secret length', async () => {
+test('MM2-003: endpoint update enforces the create-time secret length', async () => {
   const f = fixture([[row], [row]]);
   await assert.rejects(f.update(17, row.id, { secret: 'short' }), { code: 'weak_webhook_secret' },
     'short updated secret should be rejected');
-}, 'Missing expected rejection: short updated secret should be rejected');
+});
 test('endpoint remove resolves account-owned row before deleting', async () => {
   const f = fixture([[row], []]); assert.deepEqual(await f.remove(17, row.id), { id: row.id, deleted: true });
   assert.match(f.calls[1].sql, /DELETE/); assert.deepEqual(f.calls[1].params, [row.id]);
