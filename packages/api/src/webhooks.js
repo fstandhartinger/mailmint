@@ -30,7 +30,9 @@ function sign(secret, body, timestamp = Math.floor(Date.now() / 1000)) {
 function verify(secret, body, header, toleranceSeconds = 300) {
   const parts = Object.fromEntries(String(header || '').split(',').map((p) => p.split('=').map((s) => s.trim())));
   if (!parts.t || !parts.v1) return false;
-  if (Math.abs(Math.floor(Date.now() / 1000) - Number(parts.t)) > toleranceSeconds) return false;
+  // A non-numeric t makes the age NaN, and NaN > tolerance is false: reject it explicitly.
+  const age = Math.abs(Math.floor(Date.now() / 1000) - Number(parts.t));
+  if (!Number.isFinite(age) || age > toleranceSeconds) return false;
   const expected = crypto.createHmac('sha256', secret).update(`${parts.t}.${body}`).digest('hex');
   const a = Buffer.from(expected, 'hex');
   const b = Buffer.from(String(parts.v1), 'hex');

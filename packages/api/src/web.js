@@ -1392,7 +1392,8 @@ DELETE /v1/webhooks/:id</code></pre>
   <pre tabindex="0"><code>const [t, v1] = header.split(',').map(p =&gt; p.split('=')[1]);
 const expected = crypto.createHmac('sha256', secret).update(t + '.' + rawBody).digest('hex');
 if (!crypto.timingSafeEqual(Buffer.from(expected,'hex'), Buffer.from(v1,'hex'))) reject();
-if (Math.abs(Date.now()/1000 - Number(t)) &gt; 300) reject();   // replay window</code></pre>
+const age = Math.abs(Date.now()/1000 - Number(t));
+if (!Number.isFinite(age) || age &gt; 300) reject();   // replay window</code></pre>
   <p>Retries at 0s, 30s, 2m, 10m, 1h, 6h. 10s timeout. A 4xx other than 408 or 429 is not retried.
     An endpoint whose deliveries exhaust their retries ${endpoints.MAX_CONSECUTIVE_FAILURES} times in a
     row is switched off and flagged on the dashboard, rather than retried forever into a dead host.</p>
