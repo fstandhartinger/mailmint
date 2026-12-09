@@ -32,6 +32,14 @@ const query = (text, params) => pool.query(text, params);
 
 async function tx(fn) {
   const client = await pool.connect();
+  // A checked-out client has no listener of the pool's, so a connection that
+  // drops mid-transaction (pgbouncer/Postgres restart) would emit an unhandled
+  // 'error' and crash the process. Seen on sandy-prod 9 Dec 2026 06:17:45Z
+  // (PDFMint and MailMint down 45 min; DocMint already had this guard).
+  // Swallow and log here; the pending query rejects and the catch below rolls back.
+  let broken = null;
+  const onError = (err) => { broken = err; console.error('[db] checked-out client error', err.message); };
+  client.on('error', onError);
   try {
     await client.query('BEGIN');
     const out = await fn(client);
@@ -41,7 +49,9 @@ async function tx(fn) {
     try { await client.query('ROLLBACK'); } catch { /* ignore */ }
     throw e;
   } finally {
-    client.release();
+    client.removeListener('error', onError);
+    // Passing the error destroys the dead connection instead of returning it to the pool.
+    client.release(broken || undefined);
   }
 }
 
