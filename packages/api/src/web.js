@@ -338,7 +338,7 @@ router.get('/admin/stats', requireAdmin, asyncRoute(async (req, res) => {
  */
 function legacyDomainNotice(account, now = Date.now()) {
   const until = Date.parse(config.inboundLegacyUntil);
-  const switched = Date.parse('2026-12-24T00:00:00Z');
+  const switched = Date.parse('2026-12-23T18:15:00Z');
   if (!config.inboundLegacyDomains.length || !(now < until) || !(new Date(account.created_at).getTime() < switched)) return '';
   const day = new Date(until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const old = config.inboundLegacyDomains.map((d) => `<code>@${escapeHtml(d)}</code>`).join(' and ');
