@@ -134,7 +134,7 @@ through exactly what MailMint sends, how to verify it, and what happens when you
 <h2>From mail to POST <a class="anchor" href="#flow">#</a></h2>
 <ol>
 <li>You create a <strong>mailbox</strong>. It gets its own address,
-<code>&lt;token&gt;@smooth-operator.online</code>, whose MX record points at <code>mx.smooth-operator.online</code>.
+<code>&lt;token&gt;@in.app.mintapis.com</code>, delivered to MailMint&rsquo;s own SMTP server.
 Forward mail to it, or give it out directly.</li>
 <li>Mail arrives over SMTP. MailMint verifies SPF, DKIM and DMARC itself against live DNS, keeps the original
 bytes, and parses the message &mdash; against your schema, if the mailbox has one.</li>
@@ -177,8 +177,8 @@ x-mailmint-signature: t=1787648043,v1=6a1f…c07b
 
 {
   "id": "msg_01JQ8Z3K4M5N6P7Q8R9S",
-  "mailbox": { "id": "mbx_01JQ8Y…", "address": "k7m2xq4h9bwz@smooth-operator.online", "name": "Invoices" },
-  "envelope": { "from": "billing@acme.example", "to": ["k7m2xq4h9bwz@smooth-operator.online"], "tls": true },
+  "mailbox": { "id": "mbx_01JQ8Y…", "address": "k7m2xq4h9bwz@in.app.mintapis.com", "name": "Invoices" },
+  "envelope": { "from": "billing@acme.example", "to": ["k7m2xq4h9bwz@in.app.mintapis.com"], "tls": true },
   "auth": { "spf": "pass", "dkim": "pass", "dmarc": "pass", "spam_score": 0.4 },
   "headers": { … }, "body": { … }, "attachments": [ … ], "tables": [ … ],
   "fields": {

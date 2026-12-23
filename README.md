@@ -41,13 +41,13 @@ again on 2026-09-08 using our own temporary QA account.
 | Piece | State |
 | --- | --- |
 | Hosted service | **https://mailmint.app.mintapis.com** — sign up, no card, no confirmation mail |
-| Public inbound address | **Yes.** `mx.smooth-operator.online` points at the server; an invoice mailed to a fresh account's address came back parsed, with its SPF/DKIM/DMARC verdicts |
+| Public inbound address | **Yes.** `<token>@in.app.mintapis.com`; the name's address record points at the SMTP server. A message mailed from outside came back parsed, with its SPF/DKIM/DMARC verdicts (2026-12-23). Addresses on the former domain `smooth-operator.online` receive until 2027-01-09 |
 | `packages/api` — REST API, webhooks, dashboard | Live. `POST /v1/parse` takes a message you already have and stores nothing |
 | `packages/smtpd` — inbound SMTP server | Live on port 25 with STARTTLS; sees the envelope and the raw RFC822 bytes |
 | `packages/parser` — RFC822 → canonical JSON | Complete against the contract, tested |
 | `packages/n8n-node` — `n8n-nodes-mailmint` | **Published: `npm i n8n-nodes-mailmint`**, zero runtime dependencies, npm provenance attestation |
 | Billing | Live. Free is 300 parsed emails a month; Starter $9, Pro $29, Scale $99 through Stripe Checkout |
-| SMTP TLS certificate | Inbound SMTP on mx.smooth-operator.online port 25 offers STARTTLS with a certificate for mx.smooth-operator.online issued by Let's Encrypt; chain verified (openssl verify code 0) on 2026-09-25 |
+| SMTP TLS certificate | Inbound SMTP on in.app.mintapis.com port 25 offers STARTTLS with a certificate for in.app.mintapis.com issued by Let's Encrypt; chain verified (openssl verify code 0) on 2026-12-23 |
 | n8n verification | **Published 1 September 2026.** n8n Cloud and self-hosted n8n can install version 0.1.3, the current npm release, from n8n's verified registry (read back from api.n8n.io on 2026-10-06; 0.1.2 is still listed there as an earlier version) |
 | Paying customers | No independently verified paying MailMint customer is claimed here. Our QA accounts and Stripe test-mode payments are not customer adoption |
 

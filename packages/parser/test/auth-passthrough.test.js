@@ -21,7 +21,7 @@ const { parseMessage } = require('..');
  */
 const STAMPED = Buffer.from([
   'From: Someone <someone@gmail.com>',
-  'To: token@smooth-operator.online',
+  'To: token@in.app.mintapis.com',
   'Subject: forwarded invoice',
   'Authentication-Results: mx.example.com;',
   '\tspf=softfail smtp.mailfrom=gmail.com;',

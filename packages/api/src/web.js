@@ -332,6 +332,21 @@ router.get('/admin/stats', requireAdmin, asyncRoute(async (req, res) => {
 
 /* ------------------------------------------------------------- dashboard */
 
+/**
+ * Tells an account that predates the domain change that its old addresses end.
+ * Disappears by itself on the day they stop receiving.
+ */
+function legacyDomainNotice(account, now = Date.now()) {
+  const until = Date.parse(config.inboundLegacyUntil);
+  const switched = Date.parse('2026-12-24T00:00:00Z');
+  if (!config.inboundLegacyDomains.length || !(now < until) || !(new Date(account.created_at).getTime() < switched)) return '';
+  const day = new Date(until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const old = config.inboundLegacyDomains.map((d) => `<code>@${escapeHtml(d)}</code>`).join(' and ');
+  return `<div class="notice"><strong>Your inbound addresses have a new domain.</strong>
+    Addresses ending in ${old} stop receiving on ${day}. The same mailboxes already receive at
+    <code>@${escapeHtml(config.inboundDomain)}</code>: update forwarding rules and senders before then.</div>`;
+}
+
 router.get('/dashboard', requireAccount, asyncRoute(async (req, res) => {
   const account = req.account;
   // C3: `?checkout=success` is a query parameter, not a receipt. Nothing about
@@ -362,6 +377,7 @@ router.get('/dashboard', requireAccount, asyncRoute(async (req, res) => {
 
   res.type('html').send(shell('MailMint dashboard', `${topbar(reviewCount[0].n)}
 <main>
+  ${legacyDomainNotice(account)}
   ${req.query.welcome ? '<div class="notice"><strong>Your address is live.</strong> Copy the API key below — it is shown once — then open your mailbox and send it an email.</div>' : ''}
   ${checkoutReturn ? `<div class="notice${checkoutReturn.ok ? ' ok' : ''}">${escapeHtml(checkoutReturn.message)}</div>` : ''}
   ${req.query.checkout === 'updated' ? '<div class="notice">Your plan change has been sent to Stripe. The plan shown below is the one you are on right now; it updates as soon as Stripe confirms.</div>' : ''}

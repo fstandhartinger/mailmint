@@ -32,7 +32,7 @@ test('status page carries the required facts', () => {
     'no service level agreement',
     'Finland',
     'Hetzner',
-    'mx.smooth-operator.online',
+    'in.app.mintapis.com',
     'STARTTLS',
     "Let's Encrypt",
     'Last updated',

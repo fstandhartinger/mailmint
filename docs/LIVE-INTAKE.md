@@ -1,5 +1,8 @@
 # The SMTP path, proven on real internet mail — 2026-08-26
 
+> **2026-12-23:** the inbound domain is now `in.app.mintapis.com`; `smooth-operator.online` lapses on
+> 2027-01-09. The measurements below describe the former domain.
+
 GOAL.md carried one honest gap for this component: *"our SMTP server has never
 accepted mail from the public internet."* It has now.
 

@@ -24,8 +24,10 @@ versions do the opposite, which is why their Render services cannot be switched 
 Two rows below are out of date and are corrected here rather than left to mislead:
 the npm package **is published** (`n8n-nodes-mailmint@0.1.0`, ~156 installs/week on
 2026-08-30), and there **is** a domain: `mailmint.app.mintapis.com` for the site and API,
-plus `smooth-operator.online` for inbound mail (`/healthz` reports it as `inbound_domain`,
-MX `10 mx.smooth-operator.online`).
+plus `in.app.mintapis.com` for inbound mail (`/healthz` reports it as `inbound_domain`;
+no MX record, the wildcard A record `*.app.mintapis.com` points at the SMTP server). The former
+`smooth-operator.online` is accepted in parallel until it lapses on 2027-01-09
+(`INBOUND_LEGACY_DOMAINS` on the API, `INBOUND_DOMAINS` in `/etc/mailmint-smtpd.env`).
 
 ## Monthly cost, today
 
@@ -37,7 +39,7 @@ MX `10 mx.smooth-operator.online`).
 | Email Worker | Cloudflare Workers (not yet deployed) | Free tier | **$0.00** |
 | GitHub repos + Actions | `fstandhartinger/mailmint`, `fstandhartinger/n8n-nodes-mailmint` | public | $0.00 |
 | npm package | `n8n-nodes-mailmint` | **published, 0.1.0** | $0.00 |
-| Domain | `mintapis.com` (site/API) + `smooth-operator.online` (inbound mail) | — | not billed here |
+| Domain | `mintapis.com` (site/API, and inbound mail on `in.app.mintapis.com`) | — | not billed here |
 | Hetzner | SSH key only; server creation is blocked on the account | — | $0.00 |
 | **Total right now** | | | **$0.00 / month** |
 

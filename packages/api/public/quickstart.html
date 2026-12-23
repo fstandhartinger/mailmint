@@ -117,7 +117,7 @@ mail to arrive.</p>
 
 <div class="note">
 <p><strong>Read this first, because it decides which path you want.</strong> MailMint&rsquo;s headline
-feature is a hosted inbound address &mdash; <code>&lt;token&gt;@smooth-operator.online</code> &mdash; and it is
+feature is a hosted inbound address &mdash; <code>&lt;token&gt;@in.app.mintapis.com</code> &mdash; and it is
 live: sign up and the address on your dashboard accepts mail immediately, taken by MailMint&rsquo;s own
 SMTP server (<a href="#address">details below</a>). You do not have to start there, though. Paths&nbsp;1,
 2 and 3 need no address, no DNS record and no waiting for mail to arrive, and they use the same parser
@@ -393,10 +393,10 @@ walkthrough, with screenshots of the node running in a real n8n, is on <a href="
 <h2>The hosted inbound address <a class="anchor" href="#address">#</a></h2>
 
 <p>This is the feature the product is named for, and it works. Sign up, and the address on your
-dashboard — <code>&lt;token&gt;@smooth-operator.online</code> — is live immediately.</p>
+dashboard — <code>&lt;token&gt;@in.app.mintapis.com</code> — is live immediately.</p>
 
 <p>Inbound mail is taken by MailMint&rsquo;s own SMTP server (<code>packages/smtpd</code>), which is what
-<code>mx.smooth-operator.online</code> points at. Because it sees the envelope and the raw RFC822 bytes, the
+<code>in.app.mintapis.com</code> points at. Because it sees the envelope and the raw RFC822 bytes, the
 SPF, DKIM and DMARC verdicts in <code>auth</code> are computed on the message as received rather than
 inferred afterwards. A check that cannot be evaluated says <code>none</code> rather than guessing.</p>
 

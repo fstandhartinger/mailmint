@@ -10,7 +10,15 @@ const config = {
   // The domain the smtpd accepts mail for. Every mailbox address is
   // `<token>@<inboundDomain>`, so this string is baked into everything a
   // customer copies out of the dashboard.
-  inboundDomain: process.env.INBOUND_DOMAIN || 'parse.mailmint.dev',
+  inboundDomain: (process.env.INBOUND_DOMAIN || 'parse.mailmint.dev').trim().toLowerCase(),
+
+  // Former inbound domains whose addresses still receive (comma-separated).
+  // Accepted on delivery, never shown: every screen uses inboundDomain.
+  inboundLegacyDomains: String(process.env.INBOUND_LEGACY_DOMAINS || '')
+    .split(',').map((d) => d.trim().toLowerCase()).filter(Boolean),
+  // ISO date on which the legacy domains stop receiving. Until then accounts
+  // that may have copied an old address see a notice on the dashboard.
+  inboundLegacyUntil: process.env.INBOUND_LEGACY_UNTIL || '',
 
   // Shared secret between the mail VPS (packages/smtpd) and this API. The smtpd
   // is the only caller of /internal/*, and it lives on a different host.

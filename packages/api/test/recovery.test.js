@@ -8,7 +8,7 @@ const db = require('../src/db');
 
 test('recovery: expiry, one use, races, unknown email, session invalidation, branded sender, delivery rollback and limits', { skip: !process.env.RECOVERY_TEST_DB }, async () => {
   for (const sql of recovery.migration) await db.query(sql);
-  const email = `qa-recovery-${crypto.randomBytes(6).toString('hex')}@smooth-operator.online`;
+  const email = `qa-recovery-${crypto.randomBytes(6).toString('hex')}@in.app.mintapis.com`;
   const { account } = await auth.createAccount(email, 'original-password-123');
   let mail;
   const sendMail = async m => { mail = m; };

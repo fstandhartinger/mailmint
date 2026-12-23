@@ -301,8 +301,9 @@ several senders into one mailbox and still tell them apart — the tag survives 
 
 <div class="note">
 <p><strong>The hosted address is live.</strong> A mailbox&rsquo;s address is
-<code>&lt;token&gt;@smooth-operator.online</code> and real internet mail reaches it: the domain&rsquo;s MX
-record points at <code>mx.smooth-operator.online</code>, and this service&rsquo;s own
+<code>&lt;token&gt;@in.app.mintapis.com</code> and real internet mail reaches it: that name&rsquo;s address
+record points at MailMint&rsquo;s own SMTP server (there is no separate MX record, so senders deliver to the
+address record), and this service&rsquo;s own
 <a href="/healthz"><code>/healthz</code></a> reports the domain it is accepting for, so you can check it
 without an account. <code>POST /v1/test/deliver</code> is still the fastest way to exercise a schema
 without waiting for a real message. See <a href="/quickstart#address">the quickstart</a>.</p>

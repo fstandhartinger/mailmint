@@ -48,7 +48,7 @@ router.use(requireInternal);
 async function resolveOne(address) {
   const parsed = tokenFromAddress(address);
   if (!parsed) return { address, ok: false, reason: 'malformed_address' };
-  if (parsed.domain !== config.inboundDomain.toLowerCase()) {
+  if (parsed.domain !== config.inboundDomain && !config.inboundLegacyDomains.includes(parsed.domain)) {
     return { address, ok: false, reason: 'wrong_domain', expected: config.inboundDomain };
   }
   // The whole mailbox row, not just the routing columns: /internal/deliver needs

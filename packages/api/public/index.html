@@ -320,7 +320,7 @@ x-mailmint-signature: t=1787648043,v1=6a1f…c07b
 
 {
   <span class="tok-n">"id"</span>: <span class="tok-s">"msg_01JQ8Z3K4M5N6P7Q8R9S"</span>,
-  <span class="tok-n">"mailbox"</span>: { <span class="tok-n">"address"</span>: <span class="tok-s">"k7m2xq4h9bwz@smooth-operator.online"</span>, … },
+  <span class="tok-n">"mailbox"</span>: { <span class="tok-n">"address"</span>: <span class="tok-s">"k7m2xq4h9bwz@in.app.mintapis.com"</span>, … },
   <span class="tok-n">"envelope"</span>: { <span class="tok-n">"from"</span>: <span class="tok-s">"billing@acme.example"</span>, <span class="tok-n">"tls"</span>: <span class="tok-k">true</span>, … },
   <span class="tok-n">"auth"</span>: { <span class="tok-n">"spf"</span>: <span class="tok-s">"pass"</span>, <span class="tok-n">"dkim"</span>: <span class="tok-s">"pass"</span>, <span class="tok-n">"dmarc"</span>: <span class="tok-s">"pass"</span> },
   <span class="tok-n">"fields"</span>: { <span class="tok-c">/* value, confidence, source, evidence */</span> },
@@ -382,9 +382,9 @@ x-mailmint-signature: t=1787648043,v1=6a1f…c07b
       </li>
       <li class="l-step">
         <h3 class="l-h3">Send the mail</h3>
-        <p>Forward it to your mailbox&rsquo;s own address on <code>@smooth-operator.online</code>, post raw MIME to
+        <p>Forward it to your mailbox&rsquo;s own address on <code>@in.app.mintapis.com</code>, post raw MIME to
           <code>/v1/parse</code>, or drop the MailMint node after n8n&rsquo;s IMAP or Gmail trigger.</p>
-<pre>k7m2xq4h9bwz@smooth-operator.online
+<pre>k7m2xq4h9bwz@in.app.mintapis.com
 invoices.k7m2xq4h9bwz@…   # slug alias
 k7m2xq4h9bwz+acme@…       # +tag survives</pre>
       </li>
@@ -752,7 +752,7 @@ k7m2xq4h9bwz+acme@…       # +tag survives</pre>
       <details>
         <summary>Is any of this live?</summary>
         <p>Yes. The API is live at <code>mailmint.app.mintapis.com</code>; the hosted inbound address works &mdash;
-          mail sent to your <code>@smooth-operator.online</code> address is received, authenticated and parsed; the
+          mail sent to your <code>@in.app.mintapis.com</code> address is received, authenticated and parsed; the
           n8n node is on npm and in n8n&rsquo;s verified registry; and paid plans are live through Stripe. What does
           <em>not</em> exist yet: a published uptime history, an SLA, a SOC&nbsp;2 report, or a customer logo or
           testimonial we have permission to quote. See <a href="/status">the status page</a>.</p>
