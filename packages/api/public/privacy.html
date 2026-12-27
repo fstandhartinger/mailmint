@@ -166,9 +166,15 @@ tries another Chutes model instead; email content is not sent to a different pro
 checkout; <strong>MailMint never sees or stores your card number</strong> — only the plan you are on and
 the identifiers Stripe gives us about your subscription.</p>
 
-<h3>Google — mail delivery</h3>
-<p>Password-reset emails are relayed through Google's mail servers (<code>smtp.gmail.com</code>), so your
-account email address and the password-reset link pass through Google when a reset is requested.</p>
+<h3>Amazon Web Services EMEA SARL — password-reset email</h3>
+<p>We use Resend during the transition to Amazon Simple Email Service (Amazon SES), provided under
+  our agreement with Amazon Web Services EMEA SARL (Luxembourg). Both providers receive the
+  recipient address and message. Once the service uses Amazon SES, mail is sent through the
+  Frankfurt, Germany region. Amazon Web Services processes the recipient address, the message
+  including the reset link, and delivery information. AWS lists AMCS LLC (USA) as a subprocessor
+  for SES. The <a href="https://aws.amazon.com/service-terms/">AWS service terms</a> incorporate
+  the AWS Data Processing Addendum and applicable EU Standard Contractual Clauses. See the
+  <a href="https://aws.amazon.com/compliance/sub-processors/">AWS subprocessor list</a>.</p>
 </section>
 
 <section id="fonts">
